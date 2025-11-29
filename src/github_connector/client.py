@@ -3,9 +3,12 @@ import logging
 import requests
 import time
 from typing import Dict, Any, Optional
-from .custom_exceptions import GitHubAPIError, ResourceNotFound
+# from .custom_exceptions import GitHubAPIError, ResourceNotFound
+from github_connector.custom_exceptions import GitHubAPIError, ResourceNotFound
 from requests.adapters import HTTPAdapter
 from requests.packages.urllib3.util.retry import Retry
+from dotenv import load_dotenv
+load_dotenv()
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(    level=logging.INFO,   format="%(levelname)s: %(message)s")
@@ -38,7 +41,7 @@ class GitHubClient:
 
     def _make_request(self, method: str, endpoint: str) -> Dict[str, Any]:
         """Makes an API request with automatic retries for rate limits."""
-        # TODO: Implement the retry logic here (exponential backoff)
+        logger.info(f"Making {method} request to {endpoint}")
         session = self.requests_retry_session()
         url = f"{self.base_url}{endpoint}"
         headers = self._get_headers()
@@ -79,11 +82,12 @@ class GitHubClient:
         backoff_factor=backoff_factor,
         status_forcelist=status_forcelist,
         )
+        
         adapter = HTTPAdapter(max_retries=retry)
         session.mount('http://', adapter)
         session.mount('https://', adapter)
         return session
     
-    
+
 
 
